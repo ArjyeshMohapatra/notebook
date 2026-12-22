@@ -6,9 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "postinstall": "node -e \"const fs=require('fs');if(fs.existsSync('node_modules/@excalidraw/excalidraw/dist/prod/fonts'))fs.cpSync('node_modules/@excalidraw/excalidraw/dist/prod/fonts','public/fonts',{recursive:true})\""
   },
   "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "lucide-react": "^1.95.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

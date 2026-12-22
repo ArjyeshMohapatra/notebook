@@ -22,7 +22,11 @@
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
+
+# excalidraw fonts (copied from node_modules/@excalidraw/excalidraw/dist/prod/fonts)
+/public/fonts/
 
 # debug
 npm-debug.log*
