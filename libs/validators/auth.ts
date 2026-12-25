@@ -14,4 +14,11 @@ export const signupSchema = z.object({
   wrapNonce: z.base64(),
 });
 
+export const loginSchema = z.object({
+  username: z.string().trim(),
+  email: z.email(),
+  password: z.string().min(6),
+});
+
 export type SignupInput = z.infer<typeof signupSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
