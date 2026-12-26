@@ -12,20 +12,30 @@ function hashSessionToken(token: string): Buffer {
 }
 
 export async function createSession(userId: string, deviceName?: string, ipAddress?: string) {
+  const cookieStore = await cookies();
+  const existingToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+
   const token = randomBytes(32).toString("hex");
   const tokenHash = hashSessionToken(token);
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
-  await db.insert(userSessions).values({
-    userId,
-    sessionTokenHash: tokenHash,
-    deviceName: deviceName ?? null,
-    lastActiveAt: new Date(),
-    expiresAt,
-    ipAddress: ipAddress ?? null,
+  await db.transaction(async (tx) => {
+    if (existingToken) {
+      await tx
+        .delete(userSessions)
+        .where(eq(userSessions.sessionTokenHash, hashSessionToken(existingToken)));
+    }
+
+    await tx.insert(userSessions).values({
+      userId,
+      sessionTokenHash: tokenHash,
+      deviceName: deviceName ?? null,
+      lastActiveAt: new Date(),
+      expiresAt,
+      ipAddress: ipAddress ?? null,
+    });
   });
 
-  const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

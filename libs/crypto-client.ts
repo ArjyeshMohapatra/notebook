@@ -44,8 +44,9 @@ export async function deriveAuthHash(
   email: string,
   params: KdfParameters = DEFAULT_KDF_PARAMS
 ): Promise<string> {
-  const encoder = new TextEncoder();
+  const encoder = new TextEncoder(); // converts JavaScript strings into UTF-8 bytes.
 
+  // cryptographic functions operate on bytes, not ordinary JavaScript strings.
   const saltDigest = await crypto.subtle.digest(
     "SHA-256",
     encoder.encode(`cryptnotes:auth:${email.trim().toLowerCase()}`)

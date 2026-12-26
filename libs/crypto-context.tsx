@@ -20,7 +20,7 @@ import {
 type AuthUser = {
   id: string;
   username: string;
-  email?: string;
+  email: string;
 };
 
 type CryptoContextValue = {
@@ -152,6 +152,19 @@ export function CryptoProvider({
     let logoutError: Error | null = null;
 
     try {
+        if (currentUserId) {
+          await clearMasterKey(currentUserId);
+        }
+      } catch (error) {
+        console.error("Failed to delete local master key:", error);
+      } finally {
+        setUser(null);
+        setMasterKey(null);
+    
+        channelRef.current?.postMessage({ type: "LOGOUT" });
+      }
+
+    try {
       const response = await fetch("/api/auth/logout", {
         method: "POST",
       });
@@ -164,20 +177,6 @@ export function CryptoProvider({
         error instanceof Error
           ? error
           : new Error("Backend logout failed.");
-    } finally {
-      if (currentUserId) {
-        try {
-          await clearMasterKey(currentUserId);
-        } catch (error) {
-          console.error("Failed to delete local master key:", error);
-        }
-      }
-
-      setUser(null);
-      setMasterKey(null);
-
-      // Notify other tabs only because the user explicitly logged out.
-      channelRef.current?.postMessage({ type: "LOGOUT" });
     }
 
     if (logoutError) {
