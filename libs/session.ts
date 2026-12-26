@@ -35,7 +35,8 @@ export async function createSession(userId: string, deviceName?: string, ipAddre
   });
 }
 
-export async function getSession(): Promise<{ sessionId: string; username: string; } | null> {
+export async function getSession(): 
+Promise<{ sessionId: string; userId: string; username: string; email: string; } | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
@@ -45,7 +46,9 @@ export async function getSession(): Promise<{ sessionId: string; username: strin
   const [row] = await db
     .select({
       sessionId: userSessions.id,
+      userId: users.id,
       username: users.username,
+      email: users.email,
     })
     .from(userSessions)
     .innerJoin(users, eq(userSessions.userId, users.id))

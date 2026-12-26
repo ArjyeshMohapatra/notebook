@@ -4,6 +4,8 @@ import { db } from "@/libs/db";
 import { users, userEncryptionKeys } from "@/libs/schema";
 import { signupSchema } from "@/libs/validators/auth";
 import { hashPassword } from "@/libs/auth";
+import { createSession } from "@/libs/session";
+
 
 export async function POST(req: Request) {
   try {
@@ -53,6 +55,11 @@ export async function POST(req: Request) {
     
       return newUser;
     });
+
+    const forwardedFor = req.headers.get("x-forwarded-for");
+    const ipAddress = forwardedFor?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || undefined;
+    const deviceName = req.headers.get("user-agent")?.slice(0, 255) ?? undefined;
+    await createSession(createdUser.id, deviceName, ipAddress);
 
     return NextResponse.json({ status: true, user: createdUser }, { status: 201 });
   } catch (err) {
