@@ -179,3 +179,45 @@ export async function unwrapMasterKey(
     ["encrypt", "decrypt"]
   );
 }
+
+export type EncryptedField = {
+  ciphertext: string;
+  nonce: string;
+};
+
+// Encrypt a UTF-8 string using the non-extractable Master Key.
+export async function encryptText(
+  plaintext: string,
+  masterKey: CryptoKey
+): Promise<EncryptedField> {
+  const encoder = new TextEncoder();
+  const nonce = crypto.getRandomValues(new Uint8Array(12));
+
+  const encryptedBuffer = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: nonce },
+    masterKey,
+    encoder.encode(plaintext)
+  );
+
+  return {
+    ciphertext: bytesToBase64(new Uint8Array(encryptedBuffer)),
+    nonce: bytesToBase64(nonce),
+  };
+}
+
+// Decrypt a Base64 AES-GCM ciphertext back into a UTF-8 string.
+export async function decryptText(
+  encrypted: EncryptedField,
+  masterKey: CryptoKey
+): Promise<string> {
+  const nonce = base64ToBytes(encrypted.nonce);
+  const ciphertext = base64ToBytes(encrypted.ciphertext);
+
+  const decryptedBuffer = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: nonce },
+    masterKey,
+    ciphertext
+  );
+
+  return new TextDecoder().decode(decryptedBuffer);
+}
